@@ -32,19 +32,10 @@ export const logInLink = {
   href: "/login",
 } as const satisfies NavLink;
 
-/** The header's call to action for signed-out visitors (D43). */
+/** The header's call to action (D43). */
 export const waitlistLink = {
   label: "Join waitlist",
   href: "/waitlist",
-} as const satisfies NavLink;
-
-/**
- * Replaces "Join waitlist" in the header for signed-in visitors (D39). `/dashboard` is not
- * built yet, so it 404s until the app area exists (owner's choice).
- */
-export const dashboardLink = {
-  label: "Dashboard",
-  href: "/dashboard",
 } as const satisfies NavLink;
 
 export const hero = {

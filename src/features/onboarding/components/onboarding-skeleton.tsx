@@ -2,7 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /**
- * Loading state for `/onboarding` while the session is checked: the wizard card's outline in
+ * Loading state for `/onboarding` until the browser renders the wizard: the card's outline in
  * skeletons, so the layout does not jump when the first step appears.
  *
  * @packageDocumentation

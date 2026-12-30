@@ -29,8 +29,8 @@ import {
 
 /**
  * User menu at the bottom of the app sidebar: the signed-in member's photo, name and email, links
- * to account, billing and notifications, and "Log out". It only displays what it is given; the
- * route that renders the sidebar reads the session and handles sign-out.
+ * to account, billing and notifications, and "Log out". It only displays what it is given.
+ * "Log out" is a link to `/login` while auth is static (D45).
  *
  * @packageDocumentation
  */
@@ -43,8 +43,6 @@ export type NavUserData = {
 
 type NavUserProps = {
   user: NavUserData;
-  onSignOut: () => void;
-  isSigningOut: boolean;
 };
 
 /** Up to two initials for the avatar fallback: "Ada Lovelace" → "AL". */
@@ -67,7 +65,7 @@ function UserAvatar({ user }: { user: NavUserData }) {
   );
 }
 
-export function NavUser({ user, onSignOut, isSigningOut }: NavUserProps) {
+export function NavUser({ user }: NavUserProps) {
   const { isMobile } = useSidebar();
 
   return (
@@ -117,9 +115,9 @@ export function NavUser({ user, onSignOut, isSigningOut }: NavUserProps) {
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem disabled={isSigningOut} onClick={onSignOut}>
+            <DropdownMenuItem render={<Link href="/login" />}>
               <LogOutIcon />
-              {isSigningOut ? "Logging out…" : "Log out"}
+              Log out
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

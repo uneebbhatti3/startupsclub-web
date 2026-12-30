@@ -15,8 +15,7 @@ How data moves through the frontend. Decided by the owner (11 Nov 2026):
 | UI state    | `useState` / `useReducer`, context when needed | open dialogs, selected tab, composer draft text |
 | URL state   | `useSearchParams`                              | filters, date, pagination cursor                |
 
-Theme is handled by `next-themes`. Session information is server data (`useSession` hook in
-`features/auth/hooks/`).
+Theme is handled by `next-themes`. There is no session while auth is static (section 9).
 
 ## 2. The layer pattern (hooks call services, services own the data)
 
@@ -122,8 +121,7 @@ Invalidate with the narrowest key that is correct.
   The response interceptor returns `data` (and `meta` where needed) and throws a typed `ApiError`
   (class in `lib/api-error.ts`).
 - Cursor pagination: `?cursor=&limit=`; use `useInfiniteQuery` for lists.
-- Authentication endpoints are under `NEXT_PUBLIC_AUTH_BASE_URL` + `/api/auth/*`
-  (see `docs/API_CONTRACT.md`).
+- Authentication endpoints are not called while auth is static (section 9).
 - Timeouts, request IDs and retry policy: ask before changing.
 - Tracing: the API origin is the only entry in Sentry's `tracePropagationTargets`; the backend
   must allow the `sentry-trace` and `baggage` request headers in CORS.
@@ -141,13 +139,11 @@ Invalidate with the narrowest key that is correct.
 
 ## 9. Auth and session
 
-- Session is an httpOnly cookie set by the backend. The frontend never reads or stores a token.
-- `features/auth/hooks/` exposes `useSession`, `useSignIn`, `useSignUp`, `useGithubSignIn`,
-  `useResendVerification` and `useRedirectIfSignedIn` (`useSignOut` comes with the app area); the
-  calls to `/api/auth/*` live in `features/auth/services/` and use `authClient` (D36). There is no
-  auth fixture: these hooks always call the real backend.
-- The session cookie belongs to the API origin, so session checks run in the browser
-  (`get-session`), not in this site's server or proxy.
+- Log-in and sign-up are **static** (D45): the forms accept any input, send and store nothing, and
+  open `/dashboard` or `/onboarding`. No page is guarded.
+- The member shown in the app is `demoUser` in `features/auth/lib/auth-config.ts` (`FIXTURE:`).
+- When auth is connected again: the session is an httpOnly cookie set by the backend, and the
+  frontend never reads or stores a token.
 
 ## 10. Do not
 

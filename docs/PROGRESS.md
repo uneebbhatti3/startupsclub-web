@@ -53,6 +53,14 @@ Use this format:
 - Questions for the owner:
 ```
 
+### 2026-12-30 — Claude — Static log-in and sign-up (backend auth removed)
+
+- Did (D45): removed every better-auth call (`authClient`, the auth service, hooks and types, `/verify-email`, the session guard and `NEXT_PUBLIC_AUTH_BASE_URL`). `/login` → `/dashboard` and `/signup` → `/onboarding` accept any input; GitHub, "Log out" and "Switch account" are links. The app shows `demoUser` (`FIXTURE:`). The marketing header always shows "Join waitlist". New `e2e/auth.spec.ts`; the signed-in header test is removed.
+- Also: `DashboardScreen` and `OnboardingWizard` now use `use(browser())` with a `Suspense` fallback in the page. Without the session guard they were prerendered and failed the build (today's date, random ids).
+- Verified: lint, typecheck, production build; e2e 32/32 (installed Chrome, API unreachable, build in a copy of the repo). Looked at `/login`, `/signup`, `/onboarding`, `/dashboard` and `/` at 1440 and 390, light and dark. Console: only 404s on `/dashboard`, consistent with link prefetches to pages that are not built (URLs not captured), and the known unused-preload warnings.
+- Not verified / known issues: `format:check` still fails on the same 22 older files. `/dashboard` and `/onboarding` are open to everyone, and the public "Get started" buttons lead to a sign-up form that creates no account.
+- Next: connect auth again when the backend is ready (routes in `docs/API_CONTRACT.md`).
+
 ### 2026-11-19 — Claude — Lint error in `use-mobile.ts`
 
 - Cause: the shadcn `useIsMobile` hook called `setState` directly inside an effect (`react-hooks/set-state-in-effect`), which failed `npm run lint` and the pre-commit hook.

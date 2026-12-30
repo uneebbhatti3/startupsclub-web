@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 import { AppShell } from "@/app/(app)/app-shell";
 
 /**
- * Layout for the signed-in app (`(app)` route group): the sidebar and header shell with the
- * sign-in guard. App pages are private, so they are `noindex` and stay out of the sitemap (D4).
+ * Layout for the app (`(app)` route group): the sidebar and header shell. There is no sign-in
+ * guard while auth is static (D45). App pages are `noindex` and stay out of the sitemap (D4).
  *
  * @packageDocumentation
  */

@@ -5,7 +5,7 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 
 /**
  * Shell for the app pages: the sidebar, the header and the page content. The sidebar is passed in
- * by the route, which wires it to the session.
+ * by the route, which fills in the member.
  *
  * @packageDocumentation
  */
