@@ -3,66 +3,83 @@
 import { Suspense, use } from "react";
 import { browser } from "react-dom";
 
-import {
-  ClubSnapshotCard,
-  ClubSnapshotCardSkeleton,
-} from "@/features/dashboard/components/club-snapshot-card";
-import {
-  ContributionGraphCard,
-  ContributionGraphCardSkeleton,
-} from "@/features/dashboard/components/contribution-graph-card";
+import { ClubRankCard, ClubRankCardSkeleton } from "@/features/dashboard/components/club-rank-card";
 import { DashboardErrorBoundary } from "@/features/dashboard/components/dashboard-error-boundary";
+import { DashboardHeader } from "@/features/dashboard/components/dashboard-header";
 import {
-  NotificationsPeekCard,
-  NotificationsPeekCardSkeleton,
-} from "@/features/dashboard/components/notifications-peek-card";
+  RecentActivityCard,
+  RecentActivityCardSkeleton,
+} from "@/features/dashboard/components/recent-activity-card";
+import {
+  ScoreChartCard,
+  ScoreChartCardSkeleton,
+} from "@/features/dashboard/components/score-chart-card";
+import { ShipLogsCard, ShipLogsCardSkeleton } from "@/features/dashboard/components/ship-logs-card";
 import { StreakCard, StreakCardSkeleton } from "@/features/dashboard/components/streak-card";
 import {
   TodayStandupCard,
   TodayStandupCardSkeleton,
 } from "@/features/dashboard/components/today-standup-card";
-import { formatToday } from "@/features/dashboard/lib/dashboard-content";
+import {
+  WeeklyScoreCard,
+  WeeklyScoreCardSkeleton,
+} from "@/features/dashboard/components/weekly-score-card";
 
 /**
- * The member dashboard (US-D4): a page header with today's date, then today's standup, streak,
- * club snapshot, notifications and the activity graph. Each card sits in its own `<Suspense>`
- * with its own skeleton as the fallback; one error boundary around them shows a message with
- * retry if loading fails. Renders only in the browser (`use(browser())`) so the date is the
- * member's, not the build server's; the page wraps it in `Suspense` with a fallback.
+ * The member dashboard (US-D4, D46): a greeting, four stat cards, the 14-day score beside today's
+ * standup, and recent activity. Each card sits in its own `<Suspense>` with its own skeleton as
+ * the fallback; one error boundary around them shows a message with retry if loading fails.
+ * Renders only in the browser (`use(browser())`) so times are the member's, not the build
+ * server's; the page wraps it in `Suspense` with a fallback.
  *
  * @packageDocumentation
  */
 
-/** Spans the rows beside the right-hand cards, but is only as tall as its content. */
-const standupLayout = "lg:col-span-2 lg:row-span-3 lg:self-start";
+const chartLayout = "lg:col-span-2";
 
-export function DashboardScreen() {
-  use(browser("The dashboard shows today's date in the member's timezone."));
+type DashboardScreenProps = {
+  memberName: string;
+};
+
+export function DashboardScreen({ memberName }: DashboardScreenProps) {
+  use(browser("The dashboard shows times in the member's timezone."));
   return (
     <div className="flex flex-col gap-6 px-4 lg:px-6">
-      <header className="grid gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
-        <p className="text-sm text-muted-foreground">{formatToday()}</p>
-      </header>
+      <DashboardHeader memberName={memberName} />
 
       <DashboardErrorBoundary>
-        <div className="grid gap-4 lg:grid-cols-3">
-          <Suspense fallback={<TodayStandupCardSkeleton className={standupLayout} />}>
-            <TodayStandupCard className={standupLayout} />
-          </Suspense>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
           <Suspense fallback={<StreakCardSkeleton />}>
             <StreakCard />
           </Suspense>
-          <Suspense fallback={<ClubSnapshotCardSkeleton />}>
-            <ClubSnapshotCard />
+          <Suspense fallback={<WeeklyScoreCardSkeleton />}>
+            <WeeklyScoreCard />
           </Suspense>
-          <Suspense fallback={<NotificationsPeekCardSkeleton />}>
-            <NotificationsPeekCard />
+          <Suspense fallback={<ClubRankCardSkeleton />}>
+            <ClubRankCard />
           </Suspense>
-          <Suspense fallback={<ContributionGraphCardSkeleton />}>
-            <ContributionGraphCard />
+          <Suspense fallback={<ShipLogsCardSkeleton />}>
+            <ShipLogsCard />
           </Suspense>
         </div>
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-4">
+          <Suspense fallback={<ScoreChartCardSkeleton className={chartLayout} />}>
+            <ScoreChartCard className={chartLayout} />
+          </Suspense>
+          <Suspense fallback={<TodayStandupCardSkeleton />}>
+            <TodayStandupCard />
+          </Suspense>
+        </div>
+
+        <section aria-labelledby="recent-activity-heading" className="grid grid-cols-1 gap-3">
+          <h2 id="recent-activity-heading" className="text-base font-medium">
+            Recent activity
+          </h2>
+          <Suspense fallback={<RecentActivityCardSkeleton />}>
+            <RecentActivityCard />
+          </Suspense>
+        </section>
       </DashboardErrorBoundary>
     </div>
   );
