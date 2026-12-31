@@ -94,7 +94,6 @@ check position, so reviewers and the AGENTS.md rule enforce it.
 | Name                             | Public?         | Purpose                                                                        |
 | -------------------------------- | --------------- | ------------------------------------------------------------------------------ |
 | `NEXT_PUBLIC_API_BASE_URL`       | Yes             | NestJS REST base, including `/api/v1`.                                         |
-| `NEXT_PUBLIC_AUTH_BASE_URL`      | Yes             | Origin that serves `/api/auth/*`.                                              |
 | `NEXT_PUBLIC_SITE_URL`           | Yes             | Absolute URL of the site.                                                      |
 | `NEXT_PUBLIC_SENTRY_DSN`         | Yes             | Sentry DSN (public by design). Empty locally and in CI.                        |
 | `NEXT_PUBLIC_SENTRY_ENVIRONMENT` | Yes             | `production`, `staging` or `preview`.                                          |
@@ -112,8 +111,8 @@ Validate required variables at startup in `src/lib/env.ts` (zod) and fail loudly
   (`code`, `message`, `details`, `status`).
 - `401` triggers a session refresh check and a redirect to `/login`; `403` is surfaced to the UI.
 - No tokens in `localStorage` or in JavaScript. Auth is by httpOnly cookie only.
-- Auth calls go to `NEXT_PUBLIC_AUTH_BASE_URL` + `/api/auth/*` **through the same Axios layer**.
-  The better-auth client library is not used.
+- Log-in and sign-up are static and make no auth calls (D45). The better-auth client library is
+  not used.
 - Details: `docs/STATE_AND_DATA.md` and `docs/API_CONTRACT.md`.
 
 ## 8. Rendering strategy (to confirm)

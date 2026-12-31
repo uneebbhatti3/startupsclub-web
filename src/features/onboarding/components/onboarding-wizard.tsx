@@ -1,8 +1,9 @@
 "use client";
 
 import { ChevronLeft, CircleAlert } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { use, useEffect, useRef } from "react";
 import type { ReactNode } from "react";
+import { browser } from "react-dom";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,7 @@ import { useOnboardingWizard } from "@/features/onboarding/hooks/use-onboarding-
  * the bottom, then the "Day 1" finish screen. Built only from shadcn components with the app
  * tier's rules (no page animations, primary blue as the one accent). Focus moves to the new
  * step's heading on every step change so screen reader and keyboard users know where they are.
+ * Renders only in the browser (`use(browser())`), so the page wraps it in `Suspense`.
  *
  * @packageDocumentation
  */
@@ -36,6 +38,7 @@ type OnboardingWizardProps = {
 };
 
 export function OnboardingWizard({ user, accountAction, finishHref }: OnboardingWizardProps) {
+  use(browser("The wizard creates random ids for its draft rows."));
   const wizard = useOnboardingWizard({ name: user.name });
   const { step, stepIndex, stepCount, draft } = wizard;
   const headingRef = useRef<HTMLHeadingElement>(null);

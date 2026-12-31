@@ -1,6 +1,7 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, use } from "react";
+import { browser } from "react-dom";
 
 import {
   ClubSnapshotCard,
@@ -26,7 +27,8 @@ import { formatToday } from "@/features/dashboard/lib/dashboard-content";
  * The member dashboard (US-D4): a page header with today's date, then today's standup, streak,
  * club snapshot, notifications and the activity graph. Each card sits in its own `<Suspense>`
  * with its own skeleton as the fallback; one error boundary around them shows a message with
- * retry if loading fails. Client-only so the date is the member's, not the build server's.
+ * retry if loading fails. Renders only in the browser (`use(browser())`) so the date is the
+ * member's, not the build server's; the page wraps it in `Suspense` with a fallback.
  *
  * @packageDocumentation
  */
@@ -35,6 +37,7 @@ import { formatToday } from "@/features/dashboard/lib/dashboard-content";
 const standupLayout = "lg:col-span-2 lg:row-span-3 lg:self-start";
 
 export function DashboardScreen() {
+  use(browser("The dashboard shows today's date in the member's timezone."));
   return (
     <div className="flex flex-col gap-6 px-4 lg:px-6">
       <header className="grid gap-1">

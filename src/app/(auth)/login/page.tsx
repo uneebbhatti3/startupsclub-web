@@ -5,7 +5,7 @@ import { hero } from "@/features/marketing/lib/content/home";
 import { createPageMetadata } from "@/lib/seo";
 
 /**
- * Log-in page (/login): GitHub or email and password through better-auth (D36). No marketing
+ * Log-in page (/login): GitHub or email and password, static for now (D45). No marketing
  * page links here yet (D26). Indexable per D4. The brand panel reuses the home hero message,
  * passed in from here so the auth feature does not import the marketing feature's content.
  *

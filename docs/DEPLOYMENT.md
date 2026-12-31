@@ -24,7 +24,7 @@ Domains: the frontend and the API must share a parent domain so the session cook
 2. Framework preset: Next.js. Build command `npm run build`. Install command `npm ci`.
 3. Node version: 22.
 4. Environment variables (Project Settings): `NEXT_PUBLIC_API_BASE_URL`,
-   `NEXT_PUBLIC_AUTH_BASE_URL`, `NEXT_PUBLIC_SITE_URL`, per environment. No secrets.
+   `NEXT_PUBLIC_SITE_URL`, per environment. No secrets.
    `NEXT_PUBLIC_SITE_URL` is **required in every environment** (the build fails without it):
    Production `https://www.startupsclub.one`; Preview can use the same value, because
    previews are always `noindex` and blocked in robots.txt (`VERCEL_ENV` is not `production`).

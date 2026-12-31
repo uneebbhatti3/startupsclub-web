@@ -7,24 +7,18 @@ import { useEffect, useState } from "react";
 import { Logo } from "@/components/shared/logo";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { MarketingButton } from "@/features/marketing/components/marketing-button";
-import { dashboardLink, navLinks, waitlistLink } from "@/features/marketing/lib/content/home";
+import { navLinks, waitlistLink } from "@/features/marketing/lib/content/home";
 import { cn } from "@/lib/utils";
 
 /**
  * Sticky header of the marketing site: logo, section links, theme toggle, then the "Join waitlist"
- * button (D43), or a single "Dashboard" button when the visitor is signed in (D39). The session check lives in the auth feature, so the route passes
- * `isSignedIn` in. It gains a blurred surface after the page scrolls, and collapses into a menu
+ * button (D43). It gains a blurred surface after the page scrolls, and collapses into a menu
  * on small screens.
  *
  * @packageDocumentation
  */
 
-type SiteHeaderProps = {
-  /** Shows "Dashboard" instead of "Join waitlist". */
-  isSignedIn?: boolean;
-};
-
-export function SiteHeader({ isSignedIn = false }: SiteHeaderProps) {
+export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -64,23 +58,13 @@ export function SiteHeader({ isSignedIn = false }: SiteHeaderProps) {
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          {isSignedIn ? (
-            <MarketingButton
-              href={dashboardLink.href}
-              variant="shine"
-              className="hidden sm:inline-flex"
-            >
-              {dashboardLink.label}
-            </MarketingButton>
-          ) : (
-            <MarketingButton
-              href={waitlistLink.href}
-              variant="shine"
-              className="hidden sm:inline-flex"
-            >
-              {waitlistLink.label}
-            </MarketingButton>
-          )}
+          <MarketingButton
+            href={waitlistLink.href}
+            variant="shine"
+            className="hidden sm:inline-flex"
+          >
+            {waitlistLink.label}
+          </MarketingButton>
           <button
             type="button"
             aria-expanded={open}
@@ -121,25 +105,14 @@ export function SiteHeader({ isSignedIn = false }: SiteHeaderProps) {
           </Link>
         ))}
         <div className="mt-1 flex flex-col gap-1 border-t border-border pt-3">
-          {isSignedIn ? (
-            <MarketingButton
-              href={dashboardLink.href}
-              variant="glow"
-              className="w-full"
-              onClick={() => setOpen(false)}
-            >
-              {dashboardLink.label}
-            </MarketingButton>
-          ) : (
-            <MarketingButton
-              href={waitlistLink.href}
-              variant="glow"
-              className="w-full"
-              onClick={() => setOpen(false)}
-            >
-              {waitlistLink.label}
-            </MarketingButton>
-          )}
+          <MarketingButton
+            href={waitlistLink.href}
+            variant="glow"
+            className="w-full"
+            onClick={() => setOpen(false)}
+          >
+            {waitlistLink.label}
+          </MarketingButton>
         </div>
       </nav>
     </header>

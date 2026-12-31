@@ -17,8 +17,8 @@ import {
 
 /**
  * The app sidebar: logo, the main links and Settings from `config/navigation.ts`, and a footer
- * slot for the user menu. The footer is passed in because it needs the session, which lives in the
- * `auth` feature that shared components may not import.
+ * slot for the user menu. The footer is passed in because it needs the member, who
+ * comes from the `auth` feature that shared components may not import.
  *
  * @packageDocumentation
  */

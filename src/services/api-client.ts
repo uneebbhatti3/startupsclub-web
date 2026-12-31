@@ -5,23 +5,17 @@ import { ApiError } from "@/lib/api-error";
 import type { ApiErrorBody, ApiErrorDetail } from "@/types/api-types";
 
 /**
- * The Axios instances for the NestJS backend (docs/STATE_AND_DATA.md section 6). Only files in a
- * `services/` folder may import them.
+ * The Axios instance for the NestJS REST API (docs/STATE_AND_DATA.md section 6). Only files in a
+ * `services/` folder may import it.
  *
- * - `apiClient`: the REST API at `NEXT_PUBLIC_API_BASE_URL` (versioned prefix included, for
- *   example `http://localhost:8000/api/v1`), with the `{ data }` / `{ error }` envelopes.
- * - `authClient`: better-auth at `NEXT_PUBLIC_AUTH_BASE_URL` + `/api/auth`. better-auth answers
- *   with its own bodies and its errors are `{ code, message }`, not the API envelope
- *   (backend docs/AUTH.md section 1).
- *
- * Both send the session cookie (`withCredentials`) and convert every failure to an
- * {@link ApiError}.
+ * Its base URL is `NEXT_PUBLIC_API_BASE_URL` (versioned prefix included, for example
+ * `http://localhost:8000/api/v1`). It sends the session cookie (`withCredentials`) and converts
+ * every failure to an {@link ApiError}.
  *
  * @packageDocumentation
  */
 
 const apiBaseURL = process.env.NEXT_PUBLIC_API_BASE_URL;
-const authOrigin = process.env.NEXT_PUBLIC_AUTH_BASE_URL?.replace(/\/+$/, "");
 
 /** Narrows an unknown response body to the API's failure envelope. */
 function isApiErrorBody(body: unknown): body is ApiErrorBody {
@@ -35,18 +29,6 @@ function isApiErrorBody(body: unknown): body is ApiErrorBody {
     typeof (error as { code?: unknown }).code === "string" &&
     typeof (error as { message?: unknown }).message === "string"
   );
-}
-
-/** better-auth's failure body. `code` is missing on a few errors, such as rate limiting. */
-type BetterAuthErrorBody = { code?: string; message: string };
-
-/** Narrows an unknown response body to better-auth's failure body. */
-function isBetterAuthErrorBody(body: unknown): body is BetterAuthErrorBody {
-  if (typeof body !== "object" || body === null) {
-    return false;
-  }
-  const { code, message } = body as { code?: unknown; message?: unknown };
-  return typeof message === "string" && (code === undefined || typeof code === "string");
 }
 
 function toApiError(error: unknown): ApiError {
@@ -74,9 +56,6 @@ function toApiError(error: unknown): ApiError {
   if (isApiErrorBody(data)) {
     const details: ApiErrorDetail[] = Array.isArray(data.error.details) ? data.error.details : [];
     return new ApiError({ status, code: data.error.code, message: data.error.message, details });
-  }
-  if (isBetterAuthErrorBody(data)) {
-    return new ApiError({ status, code: data.code ?? "AUTH_ERROR", message: data.message });
   }
 
   return new ApiError({
@@ -110,8 +89,3 @@ function createClient(baseURL: string | undefined, variable: string): AxiosInsta
 }
 
 export const apiClient = createClient(apiBaseURL, "NEXT_PUBLIC_API_BASE_URL");
-
-export const authClient = createClient(
-  authOrigin ? `${authOrigin}/api/auth` : undefined,
-  "NEXT_PUBLIC_AUTH_BASE_URL",
-);

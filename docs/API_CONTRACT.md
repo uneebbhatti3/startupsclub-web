@@ -8,9 +8,9 @@ that module is built; do not guess them.
 ## 1. Conventions
 
 - **Base URL:** `NEXT_PUBLIC_API_BASE_URL` (for example `https://api.<domain>/api/v1`).
-- **Auth routes:** better-auth is served by NestJS at `NEXT_PUBLIC_AUTH_BASE_URL` + `/api/auth/*`
-  (outside `/api/v1`). The frontend calls them with Axios (`authClient`); it does not use the
-  better-auth client. These routes do **not** use the envelope below: success bodies are
+- **Auth routes:** better-auth is served by NestJS under `/api/auth/*`
+  (outside `/api/v1`). **The frontend does not call them at the moment (D45)**; they are kept here for when
+  auth is connected again, without the better-auth client. These routes do **not** use the envelope below: success bodies are
   better-auth's own and errors are `{ "code": "...", "message": "..." }`. Routes and payloads are
   confirmed from the backend's `docs/AUTH.md` (17 Nov 2026).
 - **Session:** httpOnly cookie, `withCredentials: true`. No bearer tokens.
@@ -52,7 +52,7 @@ Phase column follows `docs/ROADMAP.md`. "WS" = WebSocket.
 | `PATCH /account`  | Update account.                                                                           |
 | `DELETE /account` | Delete account.                                                                           |
 
-better-auth routes used by the frontend (`src/features/auth/services/auth-service.ts`):
+better-auth routes the backend offers (not called by the frontend, D45):
 
 | Method and path                          | Body                                                    | Result                                                                     |
 | ---------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------- |
