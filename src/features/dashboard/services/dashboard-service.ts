@@ -1,8 +1,6 @@
-import { toDateKey } from "@/features/dashboard/lib/dashboard-content";
+import { formatDoneCount, toDateKey } from "@/features/dashboard/lib/dashboard-content";
 import type {
-  ActivityDay,
-  AddStandupItemInput,
-  CreateStandupInput,
+  DailyScore,
   Dashboard,
   StandupItem,
   TodayStandup,
@@ -17,106 +15,98 @@ import type {
  * @packageDocumentation
  */
 
-const fixtureDelayMs = 400;
-
-/** 26 weeks, the range of the contribution graph. */
-const activityDays = 26 * 7;
-
-function wait(ms: number = fixtureDelayMs): Promise<void> {
+function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-/** An ISO time `minutes` before now, so the fixture always reads as recent. */
-function minutesAgo(minutes: number): string {
-  return new Date(Date.now() - minutes * 60_000).toISOString();
+/** An ISO time at a local clock time, `daysAgo` days before today. */
+function localTime(now: Date, daysAgo: number, hours: number, minutes: number): string {
+  return new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() - daysAgo,
+    hours,
+    minutes,
+  ).toISOString();
 }
 
-/** A local id for items created by the fixtures. */
-function newId(prefix: string): string {
-  return `${prefix}-${crypto.randomUUID()}`;
+// FIXTURE: 14 days of scores. The last equals the weekly score (88) and the one a week earlier is
+// 6 points lower, matching its change from last week.
+const dailyScoreValues = [70, 72, 73, 71, 76, 79, 82, 81, 83, 84, 86, 85, 87, 88];
+
+function dailyScoresFixture(now: Date): DailyScore[] {
+  return dailyScoreValues.map((score, index) => {
+    const daysAgo = dailyScoreValues.length - 1 - index;
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - daysAgo);
+    return { date: toDateKey(date), score };
+  });
 }
 
-/**
- * Six months of activity ending today. Same pattern on every load (no randomness), with the
- * 12 days before today all active to match the fixture streak, and today empty (not posted yet).
- */
-function activityFixture(today: Date = new Date()): ActivityDay[] {
-  const days: ActivityDay[] = [];
-  for (let offset = activityDays - 1; offset >= 0; offset -= 1) {
-    const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset);
-    const pattern = (offset * 37 + 11) % 13;
-    let itemsDone = pattern < 4 ? 0 : pattern % 6;
-    if (offset >= 1 && offset <= 12) {
-      itemsDone = Math.max(itemsDone, 1 + (offset % 4));
-    }
-    if (offset === 0) {
-      itemsDone = 0;
-    }
-    days.push({ date: toDateKey(date), itemsDone });
-  }
-  return days;
+/** Posted at 9:14 AM, or at the start of today when it is earlier than that, never in the future. */
+function todayFixture(now: Date): TodayStandup {
+  const usual = localTime(now, 0, 9, 14);
+  return {
+    id: "standup-today",
+    postedAt: new Date(usual) <= now ? usual : localTime(now, 0, 0, 0),
+    items: [
+      { id: "item-1", text: "Finish GST invoice PDF export", done: true },
+      { id: "item-2", text: "Fix email verification redirect", done: true },
+      { id: "item-3", text: "Reply to 3 Lahore beta testers", done: true },
+      { id: "item-4", text: "Write pricing page copy", done: false },
+      { id: "item-5", text: "Record 2-minute product demo", done: false },
+    ],
+    blockers: null,
+  };
 }
 
 /** The signed-in member's dashboard. */
 export async function getDashboard(): Promise<Dashboard> {
   // FIXTURE: replace with `apiClient.get<ApiSuccess<Dashboard>>("/me/dashboard")` (body TO CONFIRM).
-  await wait();
+  await wait(400);
+  const now = new Date();
+  const today = todayFixture(now);
   return {
-    // FIXTURE: no standup yet today, so the dashboard opens on "Start standup".
-    today: null,
-    streak: { current: 12, best: 21 },
-    activity: activityFixture(),
+    today,
+    season: { number: 4, week: 4, weeks: 6 },
+    streak: { current: 12, longestThisSeason: 12 },
+    weeklyScore: { score: 88, changeFromLastWeek: 6, consistency: 38, completion: 22 },
     club: {
       id: "club-1",
-      name: "Night Shift Builders",
-      seasonWeek: 3,
-      seasonWeeks: 6,
-      membersPostedToday: 9,
-      memberCount: 14,
-      score: 64,
-      clubStreak: 5,
+      name: "Lahore Builders",
+      rank: 1,
+      clubCount: 12,
+      averageScore: 86.4,
+      memberCount: 18,
     },
-    notifications: [
+    shipLogs: { confirmed: 9, waiting: 2 },
+    dailyScores: dailyScoresFixture(now),
+    recentActivity: [
       {
-        id: "notification-1",
-        message: "Ayesha reacted to your standup.",
-        createdAt: minutesAgo(25),
-        read: false,
+        id: "activity-1",
+        event: "Daily standup",
+        detail: `${formatDoneCount(today.items)} goals completed`,
+        status: "posted",
+        occurredAt: today.postedAt,
+        standupId: today.id,
       },
       {
-        id: "notification-2",
-        message: "Your club moved up to 4th on the leaderboard.",
-        createdAt: minutesAgo(140),
-        read: false,
+        id: "activity-2",
+        event: "GitHub ship log",
+        detail: "feat: GST invoice PDF generator",
+        status: "pending",
+        occurredAt: localTime(now, 1, 18, 40),
+        standupId: null,
       },
       {
-        id: "notification-3",
-        message: "New ship log suggestion from your GitHub commits.",
-        createdAt: minutesAgo(60 * 20),
-        read: true,
+        id: "activity-3",
+        event: "Bilal Raza",
+        detail: "Confirmed ship log in Lahore Builders",
+        status: "shipped",
+        occurredAt: localTime(now, 1, 16, 5),
+        standupId: null,
       },
     ],
   };
-}
-
-/** Posts today's standup and returns it. */
-export async function createStandup(input: CreateStandupInput): Promise<TodayStandup> {
-  // FIXTURE: replace with `POST /standups` (API_CONTRACT section 5; body TO CONFIRM). One standup
-  // per member per day is enforced by the backend.
-  await wait();
-  return {
-    id: newId("standup"),
-    postedAt: new Date().toISOString(),
-    items: input.items.map((text) => ({ id: newId("item"), text, done: false })),
-    blockers: input.blockers,
-  };
-}
-
-/** Adds an item to today's standup and returns the saved item. */
-export async function addStandupItem(input: AddStandupItemInput): Promise<StandupItem> {
-  // FIXTURE: replace with `PATCH /standups/:id` (API_CONTRACT section 5; body TO CONFIRM).
-  await wait(250);
-  return { id: newId("item"), text: input.text, done: false };
 }
 
 /** Ticks or unticks one item of today's standup and returns the saved item. */

@@ -61,6 +61,20 @@ Use this format:
 - Contract (D46): the standup bodies, club source and limits are confirmed and written in `docs/API_CONTRACT.md` section 5. The code now uses `yesterday` and `club.id`. Fixtures stay until the backend is built.
 - Next: connect the API once the backend exists; `/standup/history`.
 - When the standup API is connected: show specific messages for `STANDUP_ALREADY_POSTED` (409) and `STANDUP_LOCKED` (403) instead of "Try again".
+### 2026-12-31 — Hadia and Claude — Dashboard redesign
+
+- Did (D46): `/dashboard` rebuilt from the Stitch design: greeting with the season week, four stat cards, 14-day score chart (Recharts), today's standup with ticks, recent activity table. New shared `stat-card.tsx` and `dashboard-header.tsx`; `useDashboardHeader` added so the greeting stays when loading fails. Deleted the club snapshot, contribution graph and notifications cards, the inline standup forms and `use-standup-mutations.ts`. New `e2e/app/dashboard.spec.ts`.
+- Verified: Prettier on changed files, lint, typecheck, build; e2e 36/36 against the production build in installed Chrome (Playwright's Chromium is not installed on this computer). Looked at 1440 and 390 in light and dark, and 1024 in dark: no sideways scroll, no console warnings or errors. Keyboard: links, chart tooltip (arrow keys), checkboxes (Space), visible focus. With the fixture changed temporarily: not posted, no club, no scores, no activity, load error with Retry, and a failed tick rolling back.
+- Not verified / known issues: no screen reader, 200% zoom or 320 px check. Ticks are lost on refresh until the API exists. Links to `/standup`, `/clubs` and `/ship-logs` 404 until those pages are merged.
+- Next: `/standup` (Ahtisham); replace the fixture when `GET /me/dashboard` exists.
+- Questions for the owner: confirm these `GET /me/dashboard` fields (all proposed by the frontend):
+  - `season`: `number`, `week`, `weeks`, or `null` between seasons
+  - `streak`: `current`, `longestThisSeason`
+  - `weeklyScore`: `score`, `changeFromLastWeek`, `consistency`, `completion`, or `null` before the first score
+  - `club`: `id`, `name`, `rank`, `clubCount`, `averageScore`, `memberCount`, or `null`
+  - `shipLogs`: `confirmed`, `waiting`
+  - `dailyScores`: 14 × `date` (the member's local day), `score`
+  - `recentActivity`: `id`, `event`, `detail`, `status` (`posted`, `pending`, `shipped`), `occurredAt`, `standupId`; includes club members' activity
 
 ### 2026-12-30 — Claude — Static log-in and sign-up (backend auth removed)
 
