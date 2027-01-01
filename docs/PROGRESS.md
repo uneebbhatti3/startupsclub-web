@@ -53,6 +53,29 @@ Use this format:
 - Questions for the owner:
 ```
 
+### 2027-01-02 — Hadia and Claude — Clubs pages
+
+- Did: `/clubs` and `/clubs/[clubId]` with new `features/clubs` (types, `FIXTURE:` service, hooks, components) and `e2e/app/clubs.spec.ts` (D49). Dummy data only. The shell, `components/ui` and other features are unchanged.
+  - `/clubs`: six clubs as cards, the member's own first, and the leaderboard. Other clubs can be asked to join only when joining is open and the member has no club; otherwise one sentence says why and when it opens.
+  - `/clubs/[clubId]`: rank, weekly score with its five parts, season progress, today's check-ins and the members. Only the member's own club opens; any other id shows "Club not found".
+  - Each section has a skeleton and an error with Retry. A join request changes the card only after it succeeds.
+- Verified: Prettier on the changed files, lint, typecheck, production build; e2e 81/81 in the installed Chrome with `NEXT_PUBLIC_API_BASE_URL` set to a local address ending in `/api/v1`. Looked at both pages at 1440 and 390 in light and dark against the Stitch design, and measured no sideways scroll at 320. Keyboard: tab order on the list, visible focus, opening a club, going back, requesting to join and Retry. Through temporary changes to the sample data, since restored: no club with joining open (a request sent, and one that failed) and closed, a full club, no clubs, my club at rank 12, between seasons, and a failed load of each section with Retry. Console: only the simulated errors, the 404 of an unknown club, and a development hint about smooth scrolling.
+- Not verified / known issues: not tested with a screen reader, a touch device or at 200% zoom. Join requests last until a refresh, until the API exists, and sending one has no saved test because the sample member already has a club. If the club itself cannot be loaded, the page has no `h1` while the error shows, as on `/ship-logs/[id]`. The dashboard sample still says "#1 of 12", while this page has 6 clubs; the API will fix that.
+- Next: connect the API once the backend exists; `/clubs/[clubId]/manage`.
+- Questions for the owner:
+  - US-C2 asks for goals done and ship logs on each member row. The Stitch design does not show them, so they are not built. Should they be added?
+  - US-C4 also asks for a "most improved" board and the minimum-members rule. Both were left out of this task.
+  - The leaderboard shows the weekly score, as in the design, but the PRD ranks clubs by the season-to-date average. Which one is right?
+  - The leaderboard has no endpoint in the contract. What will it be?
+  - Can a member ask to join several clubs at once? The page allows it.
+  - Confirm these bodies (all proposed by the frontend, in `features/clubs/types/clubs-types.ts`):
+    - `GET /seasons/current`: `number`, `week`, `weeks`, `daysLeft`, `progressPercent`, `isJoinOpen`, or `null` between seasons
+    - `GET /clubs`: a list of `id`, `name`, `description`, `leader` (`id`, `name`), `memberCount`, `maxMembers`, `membership` (`member`, `requested` or `null`). The contract has no other source for the member's own club and requests
+    - `GET /clubs/:id`: the same fields plus `rank`, `score`, `scoreParts` (`key`, `points`, `maxPoints`); `404` for a club that is not the member's own
+    - `GET /clubs/:id/board`: a list of `id`, `name`, `project` or `null`, `isLeader`, `isMe`, `hasPostedToday`, `streakDays`, `score`, highest score first
+    - Leaderboard: `top` (up to 10 of `clubId`, `name`, `rank`, `memberCount`, `maxMembers`, `score`) and `myClub` (one of these, or `null`)
+    - `POST /clubs/:id/join-requests`: no body; returns the club with `membership` set to `requested`
+
 ### 2027-01-02 — Claude (with Ahtisham) — Forum page
 
 - Did: `/forum` with new `features/forum` (types, `FIXTURE:` service, hooks, components) and `e2e/app/forum.spec.ts` (D48). Dummy data only. The shell, `components/ui` and other features are unchanged.
