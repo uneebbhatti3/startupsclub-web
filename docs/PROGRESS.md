@@ -53,6 +53,30 @@ Use this format:
 - Questions for the owner:
 ```
 
+### 2027-01-01 — Claude (with Ahtisham) — Ship logs pages
+
+- Did: `/ship-logs` and `/ship-logs/[id]` with new `features/ship-logs` (types, `FIXTURE:` service, hooks, components), `e2e/app/ship-logs.spec.ts` and `e2e/app/ship-log-detail.spec.ts`. Dummy data only. The dashboard, standups and shell are unchanged.
+  - `/ship-logs`: until GitHub is connected, only a "Connect GitHub" card, and nothing else is loaded. Then GitHub suggestions to confirm, edit and confirm, or dismiss, and a table of confirmed ship logs. None can be added by hand (D47).
+  - `/ship-logs/[id]`: summary with "Edit summary" (title and description only), linked commits, score impact, linked standup and share progress.
+  - Pages change only after a call succeeds. Each section has a skeleton and an error with Retry.
+- Verified: Prettier on the changed files, lint, typecheck, production build; e2e 59/59 in the installed Chrome with `NEXT_PUBLIC_API_BASE_URL` set to a local address ending in `/api/v1`. Looked at the card, the list, the detail page and its edit form at 1440 and 390 in light and dark, and measured no sideways scroll at 320, against the Stitch design. Keyboard: connecting, confirming, opening, editing and saving, with visible focus. Simulated in the browser: failed connect, confirm, dismiss, save and load, with Retry. Console: only the simulated errors, the 404 of an unknown ship log, 404s from prefetching pages that are not built, and unused-preload warnings.
+- Not verified / known issues: not tested with a screen reader or at 200% zoom. Changes last until a refresh, and the dashboard's ship log counts do not change, until the API exists. Links to `/standup/history` and `/composer` 404 until those pages are built, and the sample GitHub links are made up. The build needs Google Fonts and failed once when they could not be reached. `suggestion-card.tsx` is about 200 lines, over the 150-line guideline.
+- For other dynamic app pages (such as `/clubs/[clubId]`): the sidebar and header read the URL outside `Suspense`, which fails the build on a dynamic route. `/ship-logs/[id]` sets `instant = false`, so it is rendered on request. The lasting fix is a `Suspense` boundary in the shell, which was out of scope here.
+- Also seen: `<Button nativeButton={false} render={<Link />}>` gives a link `role="button"`, so screen readers announce a button. These pages use `buttonVariants` on a `Link` instead. Auth and onboarding still use the first form.
+- Next: connect the API once the backend exists.
+- Questions for the owner:
+  - The backend must refuse manual entries too; hiding the form does not stop direct API calls.
+  - Editing still lets a member write any text, on a suggestion (US-D5) and on a ship log. Should that stay?
+  - Where does the GitHub connection status come from? The contract has no endpoint for it, and account linking is TO CONFIRM.
+  - Confirm these bodies (all proposed by the frontend):
+    - `GET /shiplogs`: a list of `id`, `summary`, `repository`, `source` (`github`), `date` (the member's local day), newest first; `userId` optional, as for standups
+    - `GET /shiplogs/:id`: the same fields plus `description`, `repositoryFullName`, `githubUrl`, `confirmedAt`, `commits` (`sha`, `message`, `author`, `committedAt`, `url`), `score` (`points`, `text`) or `null`, `standup` (`date`, `goalsDone`, `goalsTotal`) or `null`, `club` (`id`, `name`, `memberCount`) or `null`
+    - `PATCH /shiplogs/:id`: takes `summary` and `description` (`null` when empty), returns the same as `GET /shiplogs/:id`
+    - `GET /shiplogs/suggestions`: a list of `id`, `summary`, `repository`, `date`, `commitMessages`
+    - `POST /shiplogs/suggestions/:id/accept`: takes `summary`, edited or not, and returns the same as `GET /shiplogs/:id`, dated the day it is confirmed
+    - `POST /shiplogs/suggestions/:id/dismiss`: no body
+  - Confirm the limits: 120 characters for `summary`, 280 for `description`.
+
 ### 2026-12-31 — Claude (with Ahtisham) — Standups page
 
 - Did: `/standup` with new `features/standup` (types, `FIXTURE:` service, hooks, components) and `e2e/app/standup.spec.ts`. "Today's standup" posts, then edits: up to 5 goals, optional "finished yesterday" and blockers, optimistic ticks with rollback, and an "Add" button for each of yesterday's unfinished goals. "Last 7 days" lists today and the six days before it. Each card has its own skeleton and error with Retry. Dummy data only, no API calls (Ahtisham's choice). The dashboard and shell are unchanged.
