@@ -8,16 +8,18 @@ that module is built; do not guess them.
 ## 1. Conventions
 
 - **Base URL:** `NEXT_PUBLIC_API_BASE_URL` (for example `https://api.<domain>/api/v1`).
-- **Auth routes:** better-auth is served by NestJS at `NEXT_PUBLIC_AUTH_BASE_URL` + `/api/auth/*`
-  (outside `/api/v1`). The frontend calls them with Axios; it does not use the better-auth client.
-  **Exact auth route names and payloads: TO CONFIRM with the backend.**
+- **Auth routes:** better-auth is served by NestJS under `/api/auth/*`
+  (outside `/api/v1`). **The frontend does not call them at the moment (D45)**; they are kept here for when
+  auth is connected again, without the better-auth client. These routes do **not** use the envelope below: success bodies are
+  better-auth's own and errors are `{ "code": "...", "message": "..." }`. Routes and payloads are
+  confirmed from the backend's `docs/AUTH.md` (17 Nov 2026).
 - **Session:** httpOnly cookie, `withCredentials: true`. No bearer tokens.
 - **Success:** `{ "data": <payload>, "meta": { ... } }`
-- **Error:** `{ "error": { "code": "STRING_CODE", "message": "Human readable", "details": { } } }`
+- **Error:** `{ "error": { "code": "STRING_CODE", "message": "Human readable", "details": [ ] } }`
 - **Pagination:** cursor based, `?cursor=<opaque>&limit=<n>`; `meta` carries the next cursor.
   **Exact `meta` field names: TO CONFIRM.**
-- **Validation:** request bodies are validated server-side; `details` carries field errors
-  (**shape TO CONFIRM**).
+- **Validation:** request bodies are validated server-side; `details` is an array with one
+  entry per rejected field: `{ "field": "goals", "messages": ["..."] }` (D46).
 - **Time:** ISO 8601 in UTC. Display in the user's timezone.
 - **Access order on the server:** authenticated → role or capability → plan (free or paid) →
   ownership of the record. The UI mirrors this with `401`, `403` and upgrade prompts.
@@ -29,8 +31,9 @@ that module is built; do not guess them.
 ```ts
 export type ApiMeta = { nextCursor?: string | null };
 export type ApiSuccess<T> = { data: T; meta?: ApiMeta };
+export type ApiErrorDetail = { field: string; messages: string[] };
 export type ApiErrorBody = {
-  error: { code: string; message: string; details?: Record<string, unknown> };
+  error: { code: string; message: string; details: ApiErrorDetail[] };
 };
 ```
 
@@ -43,12 +46,24 @@ Phase column follows `docs/ROADMAP.md`. "WS" = WebSocket.
 
 ### 1. Authentication and accounts (Phase 1)
 
-| Method and path   | Notes                                                                                                                  |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `/api/auth/*`     | better-auth routes: sign-up, sign-in (email, GitHub), sign-out, verify email, reset password, session. **TO CONFIRM.** |
-| `GET /me`         | Current user.                                                                                                          |
-| `PATCH /account`  | Update account.                                                                                                        |
-| `DELETE /account` | Delete account.                                                                                                        |
+| Method and path   | Notes                                                                                     |
+| ----------------- | ----------------------------------------------------------------------------------------- |
+| `/api/auth/*`     | better-auth routes (see the table below). Password reset is not built on either side yet. |
+| `GET /me`         | Current user.                                                                             |
+| `PATCH /account`  | Update account.                                                                           |
+| `DELETE /account` | Delete account.                                                                           |
+
+better-auth routes the backend offers (not called by the frontend, D45):
+
+| Method and path                          | Body                                                    | Result                                                                     |
+| ---------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `POST /api/auth/sign-up/email`           | `{ name, email, password, callbackURL }`                | 200 `{ token: null, user }`; verification email sent, no session.          |
+| `POST /api/auth/sign-in/email`           | `{ email, password, callbackURL }`                      | 200 `{ token, user }` + cookie; 403 `EMAIL_NOT_VERIFIED`; 401 wrong login. |
+| `POST /api/auth/send-verification-email` | `{ email, callbackURL }`                                | Sends a new link.                                                          |
+| `POST /api/auth/sign-in/social`          | `{ provider: "github", callbackURL, errorCallbackURL }` | 200 `{ url, redirect: true }`; the browser goes to `url`.                  |
+| `GET /api/auth/get-session`              | (cookie)                                                | 200 `{ session, user }`, or `null` when signed out.                        |
+
+Passwords are 8 to 128 characters. Every `callbackURL` must be on a backend trusted origin.
 
 ### 2. Roles and access
 
@@ -62,7 +77,11 @@ Phase column follows `docs/ROADMAP.md`. "WS" = WebSocket.
 | Method and path             | Notes                      |
 | --------------------------- | -------------------------- |
 | `GET /onboarding/status`    | Used by the redirect rule. |
-| `POST /onboarding/complete` |                            |
+| `POST /onboarding/complete` | Body TO CONFIRM.           |
+
+The onboarding UI (D37) also needs, all TO CONFIRM and faked with `FIXTURE:` services until then:
+handle availability, photo upload, landing page lookup, first task suggestions per focus, and
+GitHub account linking (better-auth `link-social`).
 
 ### 4. Profiles and project pages
 
@@ -78,23 +97,68 @@ Phase column follows `docs/ROADMAP.md`. "WS" = WebSocket.
 
 ### 5. Daily standup
 
-| Method and path                   | Notes                               |
-| --------------------------------- | ----------------------------------- |
-| `POST /standups`                  | One per user per day.               |
-| `PATCH /standups/:id`             | Editable until day end; tick items. |
-| `GET /standups/today`             |                                     |
-| `GET /standups?userId=&from=&to=` | History.                            |
-| `GET /clubs/:id/standups?date=`   | Club view.                          |
+| Method and path                   | Notes                                                                                                                                                                                 |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /standups`                  | One per user per day. Body `CreateStandupBody`; returns `Standup`.                                                                                                                    |
+| `PATCH /standups/:id`             | Editable until day end. Body `SaveStandupBody` to save edits, or `TickGoalBody` to tick one goal; returns `Standup`.                                                                  |
+| `GET /standups/today`             | Returns `TodayStandup`.                                                                                                                                                               |
+| `GET /standups?userId=&from=&to=` | History. Returns `Standup[]`, newest first; `from` and `to` are included; days without a standup are left out. `userId` is optional: without it, the signed-in member's own standups. |
+| `GET /clubs/:id/standups?date=`   | Club view.                                                                                                                                                                            |
+
+Bodies approved on 31 Dec 2026 (D46), before the backend is built. Each response is wrapped in
+`{ data }`. The club view is not covered yet.
+
+```ts
+type StandupGoal = { id: string; text: string; done: boolean };
+
+type Standup = {
+  id: string;
+  date: string; // the member's local day, YYYY-MM-DD
+  postedAt: string; // ISO 8601, UTC
+  yesterday: string | null; // typed by the member, never built from yesterday's goals
+  goals: StandupGoal[];
+  blockers: string | null;
+};
+
+type TodayStandup = {
+  standup: Standup | null; // null until posted
+  club: { id: string; name: string; memberCount: number } | null; // null without a club
+};
+
+type CreateStandupBody = {
+  yesterday?: string | null;
+  goals: string[];
+  blockers: string | null;
+};
+
+type SaveStandupBody = {
+  yesterday?: string | null;
+  // The full list: a null id is a new goal, and a saved goal left out is removed.
+  goals: { id: string | null; text: string; done: boolean }[];
+  blockers: string | null;
+};
+
+type TickGoalBody = { goalId: string; done: boolean };
+```
+
+Limits: 1 to 5 goals, 120 characters per goal, 280 for `yesterday`, 280 for `blockers`.
+
+Errors:
+
+- `POST /standups` returns `409 STANDUP_ALREADY_POSTED` if today's standup already exists.
+- `PATCH /standups/:id` returns `403 STANDUP_LOCKED` after the member's day ends.
 
 ### 6. Ship logs
 
-| Method and path                          | Notes                     |
-| ---------------------------------------- | ------------------------- |
-| `POST /shiplogs`                         |                           |
-| `GET /shiplogs?userId=`                  |                           |
-| `GET /shiplogs/suggestions`              | GitHub-based suggestions. |
-| `POST /shiplogs/suggestions/:id/accept`  |                           |
-| `POST /shiplogs/suggestions/:id/dismiss` |                           |
+| Method and path                          | Notes                                                                                        |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `POST /shiplogs`                         | Not used, see D47.                                                                           |
+| `GET /shiplogs?userId=`                  |                                                                                              |
+| `GET /shiplogs/:id`                      | Proposed by the frontend, TO CONFIRM. One ship log with its commits; `404` if there is none. |
+| `PATCH /shiplogs/:id`                    | Proposed by the frontend, TO CONFIRM. Body `{ summary, description }`; returns the ship log. |
+| `GET /shiplogs/suggestions`              | GitHub-based suggestions.                                                                    |
+| `POST /shiplogs/suggestions/:id/accept`  |                                                                                              |
+| `POST /shiplogs/suggestions/:id/dismiss` |                                                                                              |
 
 ### 7. Clubs
 

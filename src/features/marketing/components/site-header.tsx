@@ -7,12 +7,13 @@ import { useEffect, useState } from "react";
 import { Logo } from "@/components/shared/logo";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { MarketingButton } from "@/features/marketing/components/marketing-button";
-import { navLinks, showWaitlist, waitlistLink } from "@/features/marketing/lib/content/home";
+import { navLinks, waitlistLink } from "@/features/marketing/lib/content/home";
 import { cn } from "@/lib/utils";
 
 /**
- * Sticky header of the marketing site: logo, section links, theme toggle and the waitlist action.
- * It gains a blurred surface after the page scrolls, and collapses into a menu on small screens.
+ * Sticky header of the marketing site: logo, section links, theme toggle, then the "Join waitlist"
+ * button (D43). It gains a blurred surface after the page scrolls, and collapses into a menu
+ * on small screens.
  *
  * @packageDocumentation
  */
@@ -57,15 +58,13 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          {showWaitlist ? (
-            <MarketingButton
-              href={waitlistLink.href}
-              variant="shine"
-              className="hidden sm:inline-flex"
-            >
-              {waitlistLink.label}
-            </MarketingButton>
-          ) : null}
+          <MarketingButton
+            href={waitlistLink.href}
+            variant="shine"
+            className="hidden sm:inline-flex"
+          >
+            {waitlistLink.label}
+          </MarketingButton>
           <button
             type="button"
             aria-expanded={open}
@@ -105,18 +104,16 @@ export function SiteHeader() {
             {link.label}
           </Link>
         ))}
-        {showWaitlist ? (
-          <div className="mt-1 border-t border-border pt-3">
-            <MarketingButton
-              href={waitlistLink.href}
-              variant="glow"
-              className="w-full"
-              onClick={() => setOpen(false)}
-            >
-              {waitlistLink.label}
-            </MarketingButton>
-          </div>
-        ) : null}
+        <div className="mt-1 flex flex-col gap-1 border-t border-border pt-3">
+          <MarketingButton
+            href={waitlistLink.href}
+            variant="glow"
+            className="w-full"
+            onClick={() => setOpen(false)}
+          >
+            {waitlistLink.label}
+          </MarketingButton>
+        </div>
       </nav>
     </header>
   );

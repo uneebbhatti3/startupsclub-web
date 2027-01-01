@@ -6,6 +6,10 @@ owner's approval before being built; features marked _later_ are not in the firs
 
 ## 1. Global rules
 
+**Log-in and sign-up are static for now (D45):** `/login` opens `/dashboard`, `/signup` opens
+`/onboarding`, and every page is open to everyone. Rules 1 to 4 and the `/verify-email` step in
+section 3.1 apply again when auth is connected to the backend.
+
 1. Unauthenticated users can only see `(marketing)` and `(auth)` routes. Anything under `(app)`
    redirects to `/login` with a return path.
 2. After login, a user who is not onboarded is redirected to `/onboarding` until it is complete.
@@ -25,14 +29,14 @@ owner's approval before being built; features marked _later_ are not in the firs
 
 ### Auth group `(auth)`
 
-| Route              | Purpose                          |
-| ------------------ | -------------------------------- |
-| `/login`           | Email and password, or GitHub.   |
-| `/signup`          | Create account.                  |
-| `/verify-email`    | Pending verification and resend. |
-| `/forgot-password` | Request a reset link.            |
-| `/reset-password`  | Set a new password.              |
-| `/onboarding`      | Multi-step profile setup.        |
+| Route              | Purpose                                                 |
+| ------------------ | ------------------------------------------------------- |
+| `/login`           | Email and password, or GitHub.                          |
+| `/signup`          | Create account.                                         |
+| `/verify-email`    | Pending verification and resend. Removed for now (D45). |
+| `/forgot-password` | Request a reset link.                                   |
+| `/reset-password`  | Set a new password.                                     |
+| `/onboarding`      | Multi-step profile setup.                               |
 
 ### App group `(app)` — shell: shadcn dashboard sidebar + header
 
@@ -42,6 +46,7 @@ owner's approval before being built; features marked _later_ are not in the firs
 | `/standup`                                   | Create or edit today's standup                                                   | 1     |
 | `/standup/history`                           | Past standups by date range                                                      | 1     |
 | `/ship-logs`                                 | Ship logs and GitHub suggestions                                                 | 2     |
+| `/ship-logs/[id]`                            | One ship log: edit its text, commits, score impact, linked standup               | 2     |
 | `/clubs`                                     | Browse clubs, join requests, season state                                        | 1     |
 | `/clubs/[clubId]`                            | Club board, members, weekly report, chat entry                                   | 1     |
 | `/clubs/[clubId]/manage`                     | Leader: join requests                                                            | 1     |

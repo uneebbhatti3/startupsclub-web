@@ -71,7 +71,7 @@ docs/                     project documents
 public/                   static assets
 ```
 
-Feature folder names mirror the system design: `auth`, `onboarding`, `profile`, `standup`,
+Feature folder names mirror the system design: `auth`, `onboarding`, `dashboard` (D41), `profile`, `standup`,
 `ship-logs`, `clubs`, `seasons`, `progress`, `forum`, `rooms`, `network`, `events`,
 `collaborators`, `messages`, `composer`, `tutors`, `notifications`, `billing`, `admin`,
 `ai-coach`, `ai-matching`, `ai-assistant`.
@@ -109,7 +109,7 @@ conventions in `docs/STATE_AND_DATA.md`.
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | Theme            | `providers/theme-provider.tsx` + shadcn toggle                                                                                     | Class strategy; no flash on load; default is system (TO CONFIRM).                     |
 | Server state     | `providers/query-provider.tsx`                                                                                                     | One `QueryClient` per browser session.                                                |
-| Auth guard       | `(app)/layout.tsx` and a session hook in `features/auth`                                                                           | Redirect rules in `docs/APP_FLOW.md`.                                                 |
+| Auth guard       | None while log-in is static (D45); `(app)/app-shell.tsx` shows the demo member                                                     | Redirect rules in `docs/APP_FLOW.md` apply when auth is connected.                    |
 | Errors           | `error.tsx` per route group, plus per-query error UI                                                                               | Never a blank screen.                                                                 |
 | Smooth scroll    | `providers/smooth-scroll-provider.tsx`, used only in `(marketing)/layout.tsx`                                                      | One instance; destroyed on unmount; disabled for reduced motion.                      |
 | Animations       | `components/marketing/animations/`                                                                                                 | GSAP inside `useGSAP` or effect with cleanup.                                         |
