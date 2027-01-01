@@ -61,6 +61,7 @@ Use this format:
 - Contract (D46): the standup bodies, club source and limits are confirmed and written in `docs/API_CONTRACT.md` section 5. The code now uses `yesterday` and `club.id`. Fixtures stay until the backend is built.
 - Next: connect the API once the backend exists; `/standup/history`.
 - When the standup API is connected: show specific messages for `STANDUP_ALREADY_POSTED` (409) and `STANDUP_LOCKED` (403) instead of "Try again".
+
 ### 2026-12-31 — Hadia and Claude — Dashboard redesign
 
 - Did (D46): `/dashboard` rebuilt from the Stitch design: greeting with the season week, four stat cards, 14-day score chart (Recharts), today's standup with ticks, recent activity table. New shared `stat-card.tsx` and `dashboard-header.tsx`; `useDashboardHeader` added so the greeting stays when loading fails. Deleted the club snapshot, contribution graph and notifications cards, the inline standup forms and `use-standup-mutations.ts`. New `e2e/app/dashboard.spec.ts`.
