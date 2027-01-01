@@ -53,6 +53,30 @@ Use this format:
 - Questions for the owner:
 ```
 
+### 2027-01-02 — Claude (with Ahtisham) — Forum page
+
+- Did: `/forum` with new `features/forum` (types, `FIXTURE:` service, hooks, components) and `e2e/app/forum.spec.ts` (D48). Dummy data only. The shell, `components/ui` and other features are unchanged.
+  - Forum tab: five channels (one empty, one unread, one private), messages with reactions, replies, inline code, `#channel` links and an optional ship log. Only the messages scroll.
+  - Posts tab: composer with an optional ship log and two targets (StartupsClub, LinkedIn), and a feed with likes and comments.
+  - Reactions and likes change at once and roll back on failure. Everything else waits for success and keeps the typed text on failure.
+- Verified: Prettier on the changed files, lint, typecheck, production build; e2e 72/72 in the installed Chrome with `NEXT_PUBLIC_API_BASE_URL` set to a local address ending in `/api/v1`. Looked at both tabs at 1440 and 390 in light and dark against the Stitch design, and measured no sideways scroll at 320. Keyboard: tab order, visible focus, sending, replying and commenting with Enter. Simulated failures through a temporary change to the service, since restored: loading channels, messages and posts (with Retry), sending, commenting, publishing, reacting and liking. Console: only the simulated errors, 404s from prefetching pages that are not built, and a development-only hint about the sidebar logo.
+- Not verified / known issues: not tested with a screen reader, a touch device or at 200% zoom. Messages, replies, posts, comments, likes and reactions last until a refresh, until the API exists. Nothing is sent to LinkedIn. The "Create post" link on a ship log still goes to `/composer` (404). `channels-tab.tsx` is about 190 lines, over the 150-line guideline.
+- Commit hook: on this computer (Windows, 32-bit Git Bash) the pre-commit hook freezes while lint-staged runs Prettier when many files are staged at once (seen with 25 files, and once with 4). The cause is not known. Committing two or three files at a time works with every check on. Do not use `--no-verify`.
+- Next: connect the API once the backend exists.
+- Questions for the owner:
+  - Channels, channel messages, replies, their reactions, unread state, online counts and the season week have no endpoints in the contract. Section 16 covers only conversations. What will they be?
+  - How does this page publish to LinkedIn? Section 28 uses drafts (`POST /composer/drafts/:id/publish`), while the page sends one `POST /posts` with `targets`.
+  - Is `/composer` still needed now that `/forum?tab=posts` has a composer?
+  - Where does the monthly AI post count come from?
+  - Confirm these bodies (all proposed by the frontend, in `features/forum/types/forum-types.ts`). A member is `id`, `name`, `role`, `club` (`id`, `name`) or `null`, `isClubLeader`. An attached ship log is `id`, `summary`, `repository`.
+    - `GET /posts`: a list of `id`, `author` (member), `text`, `createdAt`, `shipLog` or `null`, `isCrossPosted`, `hasWatermark`, `likeCount`, `isLiked`, `comments` (`id`, `author`, `text`, `createdAt`, oldest first), newest first. The contract has no endpoint that lists comments, so they come with the post. Cursor pagination is not built.
+    - `POST /posts`: takes `text`, `shipLogId` or `null`, `targets` (`startupsclub`, `linkedin`); returns the post, or `null` when it went only to LinkedIn
+    - `POST /comments`: takes `postId`, `text`; returns the comment
+    - `POST /reactions`: takes `postId`, `isLiked`; no body back. It also removes a like, as the contract has no `DELETE`
+    - Channel: `id`, `name`, `description`, `memberCount`, `activeCount`, `isPrivate`, `hasUnread`
+    - Message: `id`, `author`, `text`, `createdAt`, `shipLog` or `null`, `reactions` (`kind` `rocket` or `eye`, `count`, `isMine`), `replies` (`id`, `author`, `text`, `createdAt`), oldest first
+  - Confirm the limits: 1,000 characters for messages, replies and comments, 3,000 for posts.
+
 ### 2027-01-01 — Claude (with Ahtisham) — Ship logs pages
 
 - Did: `/ship-logs` and `/ship-logs/[id]` with new `features/ship-logs` (types, `FIXTURE:` service, hooks, components), `e2e/app/ship-logs.spec.ts` and `e2e/app/ship-log-detail.spec.ts`. Dummy data only. The dashboard, standups and shell are unchanged.
