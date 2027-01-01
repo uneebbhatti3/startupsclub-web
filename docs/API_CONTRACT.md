@@ -15,11 +15,11 @@ that module is built; do not guess them.
   confirmed from the backend's `docs/AUTH.md` (17 Nov 2026).
 - **Session:** httpOnly cookie, `withCredentials: true`. No bearer tokens.
 - **Success:** `{ "data": <payload>, "meta": { ... } }`
-- **Error:** `{ "error": { "code": "STRING_CODE", "message": "Human readable", "details": { } } }`
+- **Error:** `{ "error": { "code": "STRING_CODE", "message": "Human readable", "details": [ ] } }`
 - **Pagination:** cursor based, `?cursor=<opaque>&limit=<n>`; `meta` carries the next cursor.
   **Exact `meta` field names: TO CONFIRM.**
-- **Validation:** request bodies are validated server-side; `details` carries field errors
-  (**shape TO CONFIRM**).
+- **Validation:** request bodies are validated server-side; `details` is an array with one
+  entry per rejected field: `{ "field": "goals", "messages": ["..."] }` (D46).
 - **Time:** ISO 8601 in UTC. Display in the user's timezone.
 - **Access order on the server:** authenticated → role or capability → plan (free or paid) →
   ownership of the record. The UI mirrors this with `401`, `403` and upgrade prompts.
@@ -31,8 +31,9 @@ that module is built; do not guess them.
 ```ts
 export type ApiMeta = { nextCursor?: string | null };
 export type ApiSuccess<T> = { data: T; meta?: ApiMeta };
+export type ApiErrorDetail = { field: string; messages: string[] };
 export type ApiErrorBody = {
-  error: { code: string; message: string; details?: Record<string, unknown> };
+  error: { code: string; message: string; details: ApiErrorDetail[] };
 };
 ```
 
@@ -96,13 +97,56 @@ GitHub account linking (better-auth `link-social`).
 
 ### 5. Daily standup
 
-| Method and path                   | Notes                               |
-| --------------------------------- | ----------------------------------- |
-| `POST /standups`                  | One per user per day.               |
-| `PATCH /standups/:id`             | Editable until day end; tick items. |
-| `GET /standups/today`             |                                     |
-| `GET /standups?userId=&from=&to=` | History.                            |
-| `GET /clubs/:id/standups?date=`   | Club view.                          |
+| Method and path                   | Notes                                                                                                                                                                                 |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /standups`                  | One per user per day. Body `CreateStandupBody`; returns `Standup`.                                                                                                                    |
+| `PATCH /standups/:id`             | Editable until day end. Body `SaveStandupBody` to save edits, or `TickGoalBody` to tick one goal; returns `Standup`.                                                                  |
+| `GET /standups/today`             | Returns `TodayStandup`.                                                                                                                                                               |
+| `GET /standups?userId=&from=&to=` | History. Returns `Standup[]`, newest first; `from` and `to` are included; days without a standup are left out. `userId` is optional: without it, the signed-in member's own standups. |
+| `GET /clubs/:id/standups?date=`   | Club view.                                                                                                                                                                            |
+
+Bodies approved on 31 Dec 2026 (D46), before the backend is built. Each response is wrapped in
+`{ data }`. The club view is not covered yet.
+
+```ts
+type StandupGoal = { id: string; text: string; done: boolean };
+
+type Standup = {
+  id: string;
+  date: string; // the member's local day, YYYY-MM-DD
+  postedAt: string; // ISO 8601, UTC
+  yesterday: string | null; // typed by the member, never built from yesterday's goals
+  goals: StandupGoal[];
+  blockers: string | null;
+};
+
+type TodayStandup = {
+  standup: Standup | null; // null until posted
+  club: { id: string; name: string; memberCount: number } | null; // null without a club
+};
+
+type CreateStandupBody = {
+  yesterday?: string | null;
+  goals: string[];
+  blockers: string | null;
+};
+
+type SaveStandupBody = {
+  yesterday?: string | null;
+  // The full list: a null id is a new goal, and a saved goal left out is removed.
+  goals: { id: string | null; text: string; done: boolean }[];
+  blockers: string | null;
+};
+
+type TickGoalBody = { goalId: string; done: boolean };
+```
+
+Limits: 1 to 5 goals, 120 characters per goal, 280 for `yesterday`, 280 for `blockers`.
+
+Errors:
+
+- `POST /standups` returns `409 STANDUP_ALREADY_POSTED` if today's standup already exists.
+- `PATCH /standups/:id` returns `403 STANDUP_LOCKED` after the member's day ends.
 
 ### 6. Ship logs
 

@@ -53,6 +53,15 @@ Use this format:
 - Questions for the owner:
 ```
 
+### 2026-12-31 — Claude (with Ahtisham) — Standups page
+
+- Did: `/standup` with new `features/standup` (types, `FIXTURE:` service, hooks, components) and `e2e/app/standup.spec.ts`. "Today's standup" posts, then edits: up to 5 goals, optional "finished yesterday" and blockers, optimistic ticks with rollback, and an "Add" button for each of yesterday's unfinished goals. "Last 7 days" lists today and the six days before it. Each card has its own skeleton and error with Retry. Dummy data only, no API calls (Ahtisham's choice). The dashboard and shell are unchanged.
+- Verified: lint, typecheck, production build, Prettier on the changed files; e2e 40/40 in the installed Chrome with `NEXT_PUBLIC_API_BASE_URL` set to a local address ending in `/api/v1`. Looked at 1440 and 390 in light and dark, and 320 in dark, against the Stitch design; keyboard-only posting and ticking; load, post and tick failures (simulated in the browser) and Retry. Console: only 404s from prefetching pages that are not built, and unused-preload warnings.
+- Not verified / known issues: with the API address in the local `.env.local`, 7 `waitlist.spec.ts` tests fail; they pass with the address above, so the cause is that setting, not this page. Not tested with a screen reader or at 200% zoom. A failed "Save standup" was not triggered. A posted standup is lost on refresh and does not show on the dashboard until the API exists. Dates and times follow the browser's locale, so they can read "Thu 31 Dec" and "19:25".
+- Contract (D46): the standup bodies, club source and limits are confirmed and written in `docs/API_CONTRACT.md` section 5. The code now uses `yesterday` and `club.id`. Fixtures stay until the backend is built.
+- Next: connect the API once the backend exists; `/standup/history`.
+- When the standup API is connected: show specific messages for `STANDUP_ALREADY_POSTED` (409) and `STANDUP_LOCKED` (403) instead of "Try again".
+
 ### 2026-12-31 — Hadia and Claude — Dashboard redesign
 
 - Did (D46): `/dashboard` rebuilt from the Stitch design: greeting with the season week, four stat cards, 14-day score chart (Recharts), today's standup with ticks, recent activity table. New shared `stat-card.tsx` and `dashboard-header.tsx`; `useDashboardHeader` added so the greeting stays when loading fails. Deleted the club snapshot, contribution graph and notifications cards, the inline standup forms and `use-standup-mutations.ts`. New `e2e/app/dashboard.spec.ts`.
