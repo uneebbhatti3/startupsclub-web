@@ -8,6 +8,7 @@ import { browser } from "react-dom";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ChannelsTab, ChannelsTabSkeleton } from "@/features/forum/components/channels-tab";
 import { ForumErrorBoundary } from "@/features/forum/components/forum-error-boundary";
+import { PostsTab } from "@/features/forum/components/posts-tab";
 import { useForumOverview } from "@/features/forum/hooks/use-channels";
 
 /**
@@ -21,7 +22,11 @@ import { useForumOverview } from "@/features/forum/hooks/use-channels";
 
 type ForumTab = "forum" | "posts";
 
-export function ForumScreen() {
+type ForumScreenProps = {
+  memberName: string;
+};
+
+export function ForumScreen({ memberName }: ForumScreenProps) {
   use(browser("The Forum page shows times in the member's timezone."));
   const tab: ForumTab = useSearchParams().get("tab") === "posts" ? "posts" : "forum";
   const [visited, setVisited] = useState<ForumTab[]>([tab]);
@@ -66,7 +71,8 @@ export function ForumScreen() {
           </p>
         </div>
 
-        <TabsContent value="forum" keepMounted>
+        {/* Not a tab stop of its own: everything in the panels can be reached already. */}
+        <TabsContent value="forum" keepMounted tabIndex={-1}>
           {visited.includes("forum") ? (
             <ForumErrorBoundary title="Could not load the channels">
               <Suspense fallback={<ChannelsTabSkeleton />}>
@@ -75,8 +81,10 @@ export function ForumScreen() {
             </ForumErrorBoundary>
           ) : null}
         </TabsContent>
-        <TabsContent value="posts" keepMounted>
-          <p className="text-muted-foreground">The Posts tab is built next.</p>
+        <TabsContent value="posts" keepMounted tabIndex={-1}>
+          {visited.includes("posts") ? (
+            <PostsTab memberName={memberName} onAnnounce={setAnnouncement} />
+          ) : null}
         </TabsContent>
       </Tabs>
 

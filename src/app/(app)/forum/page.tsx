@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { Skeleton } from "@/components/ui/skeleton";
+import { demoUser } from "@/features/auth/lib/auth-config";
 import { ForumScreen } from "@/features/forum/components/forum-screen";
 
 /**
- * Forum page (/forum): channels to talk in, and posts at /forum?tab=posts. The screen renders in
- * the browser only, so the prerendered page holds the placeholder.
+ * Forum page (/forum): channels to talk in, and posts at /forum?tab=posts. It passes the
+ * member's name from `auth` to `forum`, since a feature may not import another. The screen renders
+ * in the browser only, so the prerendered page holds the placeholder.
  *
  * @packageDocumentation
  */
@@ -27,7 +29,7 @@ export default function ForumPage() {
         </div>
       }
     >
-      <ForumScreen />
+      <ForumScreen memberName={demoUser.name} />
     </Suspense>
   );
 }
