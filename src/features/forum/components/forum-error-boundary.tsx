@@ -21,13 +21,17 @@ import { Button } from "@/components/ui/button";
 type ForumErrorBoundaryProps = {
   /** What went wrong, for example "Could not load the messages". */
   title: string;
+  /** For example a margin, where the message has no space around it. */
+  className?: string;
 };
 
-function ForumErrorMessage({ title, onRetry }: { title: string; onRetry: () => void }) {
+type ForumErrorMessageProps = ForumErrorBoundaryProps & { onRetry: () => void };
+
+function ForumErrorMessage({ title, className, onRetry }: ForumErrorMessageProps) {
   const queryReset = useQueryErrorResetBoundary();
 
   return (
-    <Alert variant="destructive">
+    <Alert variant="destructive" className={className}>
       <AlertTitle>{title}</AlertTitle>
       <AlertDescription className="flex flex-col items-start gap-3">
         <p>Check your connection and try again.</p>
@@ -47,8 +51,8 @@ function ForumErrorMessage({ title, onRetry }: { title: string; onRetry: () => v
   );
 }
 
-function ForumErrorFallback({ title }: ForumErrorBoundaryProps, { reset }: ErrorInfo) {
-  return <ForumErrorMessage title={title} onRetry={reset} />;
+function ForumErrorFallback({ title, className }: ForumErrorBoundaryProps, { reset }: ErrorInfo) {
+  return <ForumErrorMessage title={title} className={className} onRetry={reset} />;
 }
 
 export const ForumErrorBoundary = catchError(ForumErrorFallback);

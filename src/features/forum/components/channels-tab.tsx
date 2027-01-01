@@ -126,7 +126,11 @@ export function ChannelsTab({ isVisible, onAnnounce }: ChannelsTabProps) {
           </p>
         </header>
 
-        <ForumErrorBoundary key={channel.id} title="Could not load the messages">
+        <ForumErrorBoundary
+          key={channel.id}
+          title="Could not load the messages"
+          className="m-4 w-auto"
+        >
           <Suspense fallback={<MessageListSkeleton />}>
             <MessageList
               channel={channel}
