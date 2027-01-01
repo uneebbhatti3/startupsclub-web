@@ -82,6 +82,7 @@ export function MessageForm({
       <div className="flex items-end gap-1 rounded-md border border-input bg-background p-1 transition-[box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
         {canAttach ? (
           <ShipLogPicker
+            focusAfterSelect={textarea}
             trigger={
               <Button
                 type="button"

@@ -1,6 +1,7 @@
 "use client";
 
-import type { ReactElement } from "react";
+import { useRef } from "react";
+import type { ReactElement, RefObject } from "react";
 
 import {
   DropdownMenu,
@@ -22,12 +23,15 @@ import type { AttachedShipLog } from "@/features/forum/types/forum-types";
 
 type ShipLogPickerProps = {
   trigger: ReactElement;
+  /** Takes the focus once a ship log is chosen, so the member can go on writing. */
+  focusAfterSelect: RefObject<HTMLElement | null>;
   onSelect: (shipLog: AttachedShipLog) => void;
 };
 
-export function ShipLogPicker({ trigger, onSelect }: ShipLogPickerProps) {
+export function ShipLogPicker({ trigger, focusAfterSelect, onSelect }: ShipLogPickerProps) {
   const { data, isError, isFetching, refetch } = useComposer();
   const shipLogs = data?.shipLogs;
+  const hasSelected = useRef(false);
 
   let note: string | null = null;
   if (!shipLogs) {
@@ -37,9 +41,18 @@ export function ShipLogPicker({ trigger, onSelect }: ShipLogPickerProps) {
   }
 
   return (
-    <DropdownMenu>
+    <DropdownMenu
+      onOpenChange={(isOpen) => {
+        if (isOpen) {
+          hasSelected.current = false;
+        }
+      }}
+    >
       <DropdownMenuTrigger render={trigger} />
-      <DropdownMenuContent className="w-80 max-w-[calc(100vw-2rem)]">
+      <DropdownMenuContent
+        className="w-80 max-w-[calc(100vw-2rem)]"
+        finalFocus={() => (hasSelected.current ? focusAfterSelect.current : true)}
+      >
         <DropdownMenuGroup>
           <DropdownMenuLabel>Attach a ship log</DropdownMenuLabel>
           {note ? (
@@ -56,7 +69,10 @@ export function ShipLogPicker({ trigger, onSelect }: ShipLogPickerProps) {
             <DropdownMenuItem
               key={shipLog.id}
               className="flex-col items-start gap-0.5"
-              onClick={() => onSelect(shipLog)}
+              onClick={() => {
+                hasSelected.current = true;
+                onSelect(shipLog);
+              }}
             >
               <span className="line-clamp-2">{shipLog.summary}</span>
               <span className="font-mono text-xs text-muted-foreground">{shipLog.repository}</span>
