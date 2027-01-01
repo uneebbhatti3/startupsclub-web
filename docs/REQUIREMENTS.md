@@ -26,7 +26,7 @@ IDs are stable; reference them in pull requests. Priority: M = must, S = should,
 | FR-STD-3 | Offer yesterday's unfinished items as the starting list.                         | S   |
 | FR-STD-4 | Standup history with date range.                                                 | M   |
 | FR-STD-5 | Per-item visibility control; status always visible to the club (design pending). | S   |
-| FR-SHP-1 | List, create ship logs; review GitHub suggestions: accept, edit, dismiss.        | M   |
+| FR-SHP-1 | List ship logs (D47); review GitHub suggestions: accept, edit, dismiss.          | M   |
 | FR-CLB-1 | Browse clubs; request to join; show season join-window state.                    | M   |
 | FR-CLB-2 | Club board for a date: each member's status, items done, ship logs.              | M   |
 | FR-CLB-3 | Leader view: approve or reject join requests.                                    | M   |

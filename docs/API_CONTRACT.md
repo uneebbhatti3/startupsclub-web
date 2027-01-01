@@ -150,13 +150,15 @@ Errors:
 
 ### 6. Ship logs
 
-| Method and path                          | Notes                     |
-| ---------------------------------------- | ------------------------- |
-| `POST /shiplogs`                         |                           |
-| `GET /shiplogs?userId=`                  |                           |
-| `GET /shiplogs/suggestions`              | GitHub-based suggestions. |
-| `POST /shiplogs/suggestions/:id/accept`  |                           |
-| `POST /shiplogs/suggestions/:id/dismiss` |                           |
+| Method and path                          | Notes                                                                                        |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `POST /shiplogs`                         | Not used, see D47.                                                                           |
+| `GET /shiplogs?userId=`                  |                                                                                              |
+| `GET /shiplogs/:id`                      | Proposed by the frontend, TO CONFIRM. One ship log with its commits; `404` if there is none. |
+| `PATCH /shiplogs/:id`                    | Proposed by the frontend, TO CONFIRM. Body `{ summary, description }`; returns the ship log. |
+| `GET /shiplogs/suggestions`              | GitHub-based suggestions.                                                                    |
+| `POST /shiplogs/suggestions/:id/accept`  |                                                                                              |
+| `POST /shiplogs/suggestions/:id/dismiss` |                                                                                              |
 
 ### 7. Clubs
 

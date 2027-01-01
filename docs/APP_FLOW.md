@@ -46,6 +46,7 @@ section 3.1 apply again when auth is connected to the backend.
 | `/standup`                                   | Create or edit today's standup                                                   | 1     |
 | `/standup/history`                           | Past standups by date range                                                      | 1     |
 | `/ship-logs`                                 | Ship logs and GitHub suggestions                                                 | 2     |
+| `/ship-logs/[id]`                            | One ship log: edit its text, commits, score impact, linked standup               | 2     |
 | `/clubs`                                     | Browse clubs, join requests, season state                                        | 1     |
 | `/clubs/[clubId]`                            | Club board, members, weekly report, chat entry                                   | 1     |
 | `/clubs/[clubId]/manage`                     | Leader: join requests                                                            | 1     |
